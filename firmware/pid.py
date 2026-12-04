@@ -8,6 +8,11 @@ class PID:
     def update(self, setpoint, measurement, dt):
         error = setpoint - measurement
         self.integral += error * dt
+        # anti-windup: batasi kontribusi integrator
+        if self.ki != 0:
+            lim_min = self.out_min / self.ki
+            lim_max = self.out_max / self.ki
+            self.integral = max(lim_min, min(lim_max, self.integral))
         derivative = (error - self.prev_error) / dt
         self.prev_error = error
         out = self.kp * error + self.ki * self.integral + self.kd * derivative
